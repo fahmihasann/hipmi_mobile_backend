@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferenceController;
 use App\Support\ApiResponse;
@@ -41,4 +42,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('businesses/{business}', [BusinessController::class, 'update']);
     Route::delete('businesses/{business}', [BusinessController::class, 'destroy']);
     Route::get('businesses/{business}/document', [BusinessController::class, 'document']);
+    Route::post('businesses/{business}/products', [ProductController::class, 'store']);
+
+    Route::post('products/{product}', [ProductController::class, 'update']);
+    Route::delete('products/{product}', [ProductController::class, 'destroy']);
 });
