@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
@@ -46,4 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('products/{product}', [ProductController::class, 'update']);
     Route::delete('products/{product}', [ProductController::class, 'destroy']);
+
+    Route::get('catalog', [CatalogController::class, 'index']);
+    Route::get('catalog/{business}', [CatalogController::class, 'show']);
 });
