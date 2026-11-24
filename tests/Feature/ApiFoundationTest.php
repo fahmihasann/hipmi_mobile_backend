@@ -9,7 +9,7 @@ class ApiFoundationTest extends TestCase
 {
     public function test_ping_returns_success_envelope(): void
     {
-        $this->getJson('/api/ping')
+        $response = $this->getJson('/api/ping')
             ->assertOk()
             ->assertJson([
                 'success' => true,
@@ -20,6 +20,8 @@ class ApiFoundationTest extends TestCase
                 'message',
                 'data' => ['time'],
             ]);
+
+        $this->assertStringEndsWith('+07:00', $response->json('data.time'));
     }
 
     public function test_unknown_api_path_returns_json_not_found(): void
