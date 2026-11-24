@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReferenceController;
 use App\Support\ApiResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +23,14 @@ Route::prefix('auth')->group(function () {
     Route::post('reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:otp-verify');
 
     Route::middleware('auth:sanctum')->post('logout', [AuthController::class, 'logout']);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('regions', [ReferenceController::class, 'regions']);
+    Route::get('categories', [ReferenceController::class, 'categories']);
+
+    Route::get('dashboard', [DashboardController::class, 'index']);
+
+    Route::get('profile', [ProfileController::class, 'show']);
+    Route::put('profile', [ProfileController::class, 'update']);
 });
