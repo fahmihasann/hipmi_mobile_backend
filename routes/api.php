@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
@@ -33,4 +34,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('profile', [ProfileController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
+
+    Route::get('businesses', [BusinessController::class, 'index']);
+    Route::post('businesses', [BusinessController::class, 'store']);
+    Route::get('businesses/{business}', [BusinessController::class, 'show']);
+    Route::post('businesses/{business}', [BusinessController::class, 'update']);
+    Route::delete('businesses/{business}', [BusinessController::class, 'destroy']);
+    Route::get('businesses/{business}/document', [BusinessController::class, 'document']);
 });
