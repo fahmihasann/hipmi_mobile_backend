@@ -1,66 +1,183 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Katalog Usaha API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API backend untuk aplikasi Android "Katalog Usaha". Dibangun dengan Laravel 12 dan Laravel Sanctum (personal access token). Tidak ada web UI maupun panel admin.
 
-## About Laravel
+Spesifikasi lengkap ada di folder [`docs/`](docs/):
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [`docs/01-requirements.md`](docs/01-requirements.md) — lingkup dan keputusan
+- [`docs/02-database.md`](docs/02-database.md) — skema database
+- [`docs/03-api-conventions.md`](docs/03-api-conventions.md) — format response dan konvensi
+- [`docs/04-api-endpoints.md`](docs/04-api-endpoints.md) — kontrak endpoint
+- [`docs/05-auth-otp.md`](docs/05-auth-otp.md) — auth, OTP, email
+- [`docs/06-files-storage.md`](docs/06-files-storage.md) — upload dan penyimpanan file
+- [`docs/07-implementation-plan.md`](docs/07-implementation-plan.md) — rencana dan checklist
+- [`docs/08-testing.md`](docs/08-testing.md) — matriks pengujian
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prasyarat
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 atau lebih baru
+- Composer
+- MariaDB 10.4+ (XAMPP)
+- Windows + PowerShell (perintah di bawah ditulis untuk PowerShell)
 
-## Learning Laravel
+Cek versi:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```powershell
+php -v
+composer -V
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Setup lokal
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Pasang dependency:
 
-## Laravel Sponsors
+```powershell
+composer install
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+2. Salin konfigurasi lingkungan, lalu buat application key:
 
-### Premium Partners
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+3. Buat database development dan test (lewat phpMyAdmin atau klien MySQL):
 
-## Contributing
+```sql
+CREATE DATABASE hipmi_mobile CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE hipmi_mobile_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. Sesuaikan `.env`:
 
-## Code of Conduct
+```env
+APP_NAME="Katalog Usaha"
+APP_URL=http://10.0.2.2:8000
+APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=hipmi_mobile
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Security Vulnerabilities
+QUEUE_CONNECTION=sync
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Catatan: driver `mysql` dipakai untuk MariaDB 10.4 di XAMPP.
 
-## License
+5. Jalankan migration dan seeder:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+php artisan migrate --seed
+```
+
+6. Buat symlink storage untuk file publik (banner dan gambar produk):
+
+```powershell
+php artisan storage:link
+```
+
+Di Windows, symlink memerlukan terminal sebagai Administrator atau Developer Mode yang aktif.
+
+## Setup SMTP Gmail (untuk OTP)
+
+OTP dikirim lewat SMTP Gmail. Gmail menolak password akun biasa, jadi gunakan **App Password**:
+
+1. Aktifkan **2-Step Verification** pada akun Google.
+2. Buka <https://myaccount.google.com/apppasswords>.
+3. Buat App Password baru (misalnya bernama "Katalog Usaha"). Google menampilkan 16 karakter; salin tanpa spasi.
+4. Isi `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=alamat-email-anda@gmail.com
+MAIL_PASSWORD="16-karakter-app-password"
+MAIL_FROM_ADDRESS=alamat-email-anda@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Jangan pernah meng-commit `.env`. `.env.example` hanya berisi placeholder.
+
+Jika belum ingin mengirim email sungguhan saat pengembangan:
+
+```env
+MAIL_MAILER=log
+```
+
+Dengan mode ini, isi email (termasuk kode OTP) tertulis di `storage/logs/laravel.log`.
+
+## Konfigurasi `php.ini` (XAMPP)
+
+Upload file dibatasi 5 MB per file, jadi batas PHP harus lebih besar dari itu. Buka `C:\xampp\php\php.ini`, ubah/nonaktifkan baris berikut:
+
+```ini
+file_uploads = On
+upload_max_filesize = 10M
+post_max_size = 12M
+max_file_uploads = 20
+```
+
+Aktifkan juga ekstensi `gd` (dibutuhkan untuk pembuatan gambar pada test):
+
+```ini
+extension=gd
+```
+
+Setelah mengubah `php.ini`, restart Apache/PHP. Verifikasi:
+
+```powershell
+php -m | findstr gd
+```
+
+## Menjalankan server untuk emulator Android
+
+Emulator Android Studio mengakses komputer host lewat `10.0.2.2`.
+
+```powershell
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+- Base URL Retrofit: `http://10.0.2.2:8000/api/` (diakhiri `/`).
+- `APP_URL=http://10.0.2.2:8000` membentuk URL gambar `banner_url`, `image_url`, dan `document_url`.
+- Untuk perangkat fisik, ganti `APP_URL` dengan IP LAN komputer (misalnya `http://192.168.1.10:8000`) dan izinkan port 8000 di Windows Firewall.
+- Karena memakai HTTP, aplikasi Android perlu `android:usesCleartextTraffic="true"` di `AndroidManifest.xml` selama pengembangan.
+- Cek koneksi: `GET http://10.0.2.2:8000/api/ping` mengembalikan envelope `{"success": true, "message": "pong", "data": {"time": "..."}}`.
+
+## Perintah umum
+
+```powershell
+php artisan serve --host=0.0.0.0 --port=8000
+php artisan migrate
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan route:list --path=api
+php artisan test
+vendor/bin/pint
+```
+
+Jangan menjalankan `migrate:fresh` atau `db:wipe` pada database selain `hipmi_mobile` dan `hipmi_mobile_test`.
+
+## Pengujian dan format kode
+
+```powershell
+php artisan test
+vendor/bin/pint
+```
+
+Test memakai database `hipmi_mobile_test` (lihat `phpunit.xml` dan `docs/08-testing.md`).
+
+## Ringkasan endpoint publik
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/api/ping` | Cek koneksi, tanpa token |
+
+Endpoint lain memerlukan header `Authorization: Bearer <token>` dan `Accept: application/json`. Daftar lengkap ada di [`docs/04-api-endpoints.md`](docs/04-api-endpoints.md).
