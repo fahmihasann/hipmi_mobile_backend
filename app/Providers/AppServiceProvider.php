@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Business;
+use App\Models\Product;
 use App\Policies\BusinessPolicy;
+use App\Policies\ProductPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
 
         Gate::policy(Business::class, BusinessPolicy::class);
+        Gate::policy(Product::class, ProductPolicy::class);
 
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(
