@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
+use RuntimeException;
 use Tests\TestCase;
 
 class ApiFoundationTest extends TestCase
@@ -28,6 +29,7 @@ class ApiFoundationTest extends TestCase
     {
         $this->getJson('/api/tidak-ada')
             ->assertNotFound()
+            ->assertHeader('Content-Type', 'application/json')
             ->assertJson([
                 'success' => false,
                 'message' => 'Data tidak ditemukan.',
@@ -52,5 +54,28 @@ class ApiFoundationTest extends TestCase
                 'errors' => null,
                 'data' => null,
             ]);
+    }
+
+    public function test_unexpected_error_returns_generic_json_server_error_when_debug_is_disabled(): void
+    {
+        config(['app.debug' => false]);
+
+        Route::get('/api/_server-error-probe', function () {
+            throw new RuntimeException('Detail internal yang tidak boleh bocor.');
+        });
+
+        $response = $this->getJson('/api/_server-error-probe')
+            ->assertStatus(500)
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJson([
+                'success' => false,
+                'message' => 'Terjadi kesalahan pada server.',
+                'code' => 'SERVER_ERROR',
+                'errors' => null,
+                'data' => null,
+            ]);
+
+        $this->assertStringNotContainsString('Detail internal', $response->getContent());
+        $this->assertStringNotContainsString('RuntimeException', $response->getContent());
     }
 }

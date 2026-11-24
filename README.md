@@ -1,17 +1,6 @@
-# Katalog Usaha API
+# Hipmi Mobile API
 
-REST API backend untuk aplikasi Android "Katalog Usaha". Dibangun dengan Laravel 12 dan Laravel Sanctum (personal access token). Tidak ada web UI maupun panel admin.
-
-Spesifikasi lengkap ada di folder [`docs/`](docs/):
-
-- [`docs/01-requirements.md`](docs/01-requirements.md) — lingkup dan keputusan
-- [`docs/02-database.md`](docs/02-database.md) — skema database
-- [`docs/03-api-conventions.md`](docs/03-api-conventions.md) — format response dan konvensi
-- [`docs/04-api-endpoints.md`](docs/04-api-endpoints.md) — kontrak endpoint
-- [`docs/05-auth-otp.md`](docs/05-auth-otp.md) — auth, OTP, email
-- [`docs/06-files-storage.md`](docs/06-files-storage.md) — upload dan penyimpanan file
-- [`docs/07-implementation-plan.md`](docs/07-implementation-plan.md) — rencana dan checklist
-- [`docs/08-testing.md`](docs/08-testing.md) — matriks pengujian
+REST API backend untuk aplikasi Android "Hipmi Mobile". Dibangun dengan Laravel 12 dan Laravel Sanctum (personal access token). 
 
 ## Prasyarat
 
@@ -52,7 +41,7 @@ CREATE DATABASE hipmi_mobile_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_
 4. Sesuaikan `.env`:
 
 ```env
-APP_NAME="Katalog Usaha"
+APP_NAME="Hipmi Mobile"
 APP_URL=http://10.0.2.2:8000
 APP_TIMEZONE=Asia/Jakarta
 APP_LOCALE=id
@@ -90,7 +79,7 @@ OTP dikirim lewat SMTP Gmail. Gmail menolak password akun biasa, jadi gunakan **
 
 1. Aktifkan **2-Step Verification** pada akun Google.
 2. Buka <https://myaccount.google.com/apppasswords>.
-3. Buat App Password baru (misalnya bernama "Katalog Usaha"). Google menampilkan 16 karakter; salin tanpa spasi.
+3. Buat App Password baru (misalnya bernama "Hipmi Mobile"). Google menampilkan 16 karakter; salin tanpa spasi.
 4. Isi `.env`:
 
 ```env
@@ -156,14 +145,14 @@ php artisan serve --host=0.0.0.0 --port=8000
 ```powershell
 php artisan serve --host=0.0.0.0 --port=8000
 php artisan migrate
-php artisan migrate:fresh --seed
+php artisan db:seed
 php artisan storage:link
 php artisan route:list --path=api
 php artisan test
 vendor/bin/pint
 ```
 
-Jangan menjalankan `migrate:fresh` atau `db:wipe` pada database selain `hipmi_mobile` dan `hipmi_mobile_test`.
+Jangan menjalankan `migrate:fresh`, `migrate:refresh`, atau `db:wipe` pada database `hipmi_mobile`. Perintah tersebut hanya boleh dipakai dengan `--database=hipmi_mobile_test` pada database test.
 
 ## Pengujian dan format kode
 
@@ -172,12 +161,36 @@ php artisan test
 vendor/bin/pint
 ```
 
-Test memakai database `hipmi_mobile_test` (lihat `phpunit.xml` dan `docs/08-testing.md`).
+Test memakai database `hipmi_mobile_test` (lihat `phpunit.xml` dan `docs/08-testing.md`). Seeder dijalankan di dalam test, jadi database test tidak perlu diisi manual.
 
-## Ringkasan endpoint publik
+## Ringkasan endpoint
 
-| Method | Path | Keterangan |
+| Method | Path | Auth |
 |---|---|---|
-| GET | `/api/ping` | Cek koneksi, tanpa token |
+| GET | `/api/ping` | publik |
+| POST | `/api/auth/register` | publik |
+| POST | `/api/auth/otp/verify` | publik |
+| POST | `/api/auth/otp/resend` | publik |
+| POST | `/api/auth/login` | publik |
+| POST | `/api/auth/forgot-password` | publik |
+| POST | `/api/auth/forgot-password/verify` | publik |
+| POST | `/api/auth/reset-password` | publik |
+| POST | `/api/auth/logout` | token |
+| GET | `/api/regions` | token |
+| GET | `/api/categories` | token |
+| GET | `/api/dashboard` | token |
+| GET | `/api/profile` | token |
+| PUT | `/api/profile` | token |
+| GET | `/api/businesses` | token |
+| POST | `/api/businesses` | token |
+| GET | `/api/businesses/{business}` | token |
+| POST | `/api/businesses/{business}` | token |
+| DELETE | `/api/businesses/{business}` | token |
+| GET | `/api/businesses/{business}/document` | token |
+| POST | `/api/businesses/{business}/products` | token |
+| POST | `/api/products/{product}` | token |
+| DELETE | `/api/products/{product}` | token |
+| GET | `/api/catalog` | token |
+| GET | `/api/catalog/{business}` | token |
 
-Endpoint lain memerlukan header `Authorization: Bearer <token>` dan `Accept: application/json`. Daftar lengkap ada di [`docs/04-api-endpoints.md`](docs/04-api-endpoints.md).
+Endpoint bertanda token memerlukan header `Authorization: Bearer <token>` dan `Accept: application/json`. Kontrak lengkap tiap endpoint ada di [`docs/04-api-endpoints.md`](docs/04-api-endpoints.md).
